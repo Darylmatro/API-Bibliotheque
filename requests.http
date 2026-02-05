@@ -1,0 +1,341 @@
+### ============================================
+### VARIABLES
+### ============================================
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+
+### 1. AUTHENTIFICATION
+
+### 1.1 Inscription d'un étudiant
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "etudiant@test.com",
+  "password": "password123",
+  "firstName": "Jean",
+  "lastName": "Dupont"
+}
+
+### 1.2 Inscription d'un autre étudiant
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "etudiant2@test.com",
+  "password": "password123",
+  "firstName": "Marie",
+  "lastName": "Martin"
+}
+
+### 1.3 Connexion en tant qu'admin (après création du premier admin)
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@test.com",
+  "password": "admin123"
+}
+
+### 1.4 Connexion en tant qu'étudiant (nécessite d'être whitelisté)
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "etudiant@test.com",
+  "password": "password123"
+}
+
+### 1.5 Voir mon profil (nécessite d'être connecté)
+GET {{baseUrl}}/auth/profile
+
+### 1.6 Déconnexion
+POST {{baseUrl}}/auth/logout
+
+
+### 2. UTILISATEURS (ADMIN)
+
+### 2.1 Créer un administrateur (à faire en premier pour whitelister les autres utilisateurs)
+POST {{baseUrl}}/users
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@test.com",
+  "password": "admin123",
+  "firstName": "Admin",
+  "lastName": "System",
+  "role": "ADMIN",
+  "isWhitelisted": true
+}
+
+### 2.2 Se connecter en tant qu'admin
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@test.com",
+  "password": "admin123"
+}
+
+### 2.3 Lister tous les utilisateurs
+GET {{baseUrl}}/users
+
+### 2.4 Whitelister un étudiant (remplacer :id par l'ID de l'étudiant)
+PATCH {{baseUrl}}/users/:id
+Content-Type: {{contentType}}
+
+{
+  "isWhitelisted": true
+}
+
+### 2.5 Créer un bibliothécaire
+POST {{baseUrl}}/users
+Content-Type: {{contentType}}
+
+{
+  "email": "bibliothecaire@test.com",
+  "password": "biblio123",
+  "firstName": "Sophie",
+  "lastName": "Leroy",
+  "role": "LIBRARIAN",
+  "isWhitelisted": true
+}
+
+
+### 3. LIVRES
+### 3.1 Lister tous les livres (Public)
+GET {{baseUrl}}/books
+
+### 3.2 Lister seulement les livres disponibles
+GET {{baseUrl}}/books?availableOnly=true
+
+### 3.3 Créer un livre (LIBRARIAN/ADMIN)
+POST {{baseUrl}}/books
+Content-Type: {{contentType}}
+
+{
+  "isbn": "978-0-123456-78-9",
+  "title": "Introduction à NestJS",
+  "author": "John Doe",
+  "publisher": "Tech Books",
+  "publicationYear": 2024,
+  "totalCopies": 5
+}
+
+### 3.4 Créer un autre livre
+POST {{baseUrl}}/books
+Content-Type: {{contentType}}
+
+{
+  "isbn": "978-0-987654-32-1",
+  "title": "TypeScript Avancé",
+  "author": "Jane Smith",
+  "publisher": "Dev Press",
+  "publicationYear": 2023,
+  "totalCopies": 3
+}
+
+### 3.5 Voir un livre par ID
+GET {{baseUrl}}/books/:id
+
+### 3.6 Modifier un livre
+PATCH {{baseUrl}}/books/:id
+Content-Type: {{contentType}}
+
+{
+  "title": "NestJS - Guide Complet",
+  "totalCopies": 10
+}
+
+### ============================================
+### 4. EMPRUNTS
+### ============================================
+
+### 4.1 Se connecter en tant qu'étudiant
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "etudiant@test.com",
+  "password": "password123"
+}
+
+### 4.2 Emprunter un livre (remplacer :bookId par l'ID d'un livre)
+POST {{baseUrl}}/borrowings
+Content-Type: {{contentType}}
+
+{
+  "bookId": "remplacer-par-id-livre"
+}
+
+### 4.3 Voir mes emprunts
+GET {{baseUrl}}/borrowings/mine
+
+### 4.4 Voir tous les emprunts (LIBRARIAN/ADMIN)
+GET {{baseUrl}}/borrowings
+
+### 4.5 Voir les emprunts en retard (LIBRARIAN/ADMIN)
+GET {{baseUrl}}/borrowings/overdue
+
+### 4.6 Retourner un livre (remplacer :id par l'ID de l'emprunt)
+PATCH {{baseUrl}}/borrowings/:id/return
+
+### ============================================
+### 5. RÉSERVATIONS
+### ============================================
+
+### 5.1 Réserver un livre (quand aucun exemplaire disponible)
+POST {{baseUrl}}/reservations
+Content-Type: {{contentType}}
+
+{
+  "bookId": "remplacer-par-id-livre"
+}
+
+### 5.2 Voir mes réservations
+GET {{baseUrl}}/reservations/mine
+
+### 5.3 Voir toutes les réservations (LIBRARIAN/ADMIN)
+GET {{baseUrl}}/reservations
+
+### 5.4 Annuler une réservation (remplacer :id par l'ID de la réservation)
+PATCH {{baseUrl}}/reservations/:id/cancel
+
+### 5.5 Satisfaire une réservation (LIBRARIAN/ADMIN)
+PATCH {{baseUrl}}/reservations/:id/fulfill
+
+### ============================================
+### 6. AVIS
+### ============================================
+
+### 6.1 Voir les avis d'un livre (Public)
+GET {{baseUrl}}/books/:bookId/reviews
+
+### 6.2 Créer un avis (nécessite d'avoir emprunté le livre)
+POST {{baseUrl}}/books/:bookId/reviews
+Content-Type: {{contentType}}
+
+{
+  "rating": 5,
+  "comment": "Excellent livre ! Très bien écrit."
+}
+
+### 6.3 Modifier mon avis
+PATCH {{baseUrl}}/books/:bookId/reviews/:id
+Content-Type: {{contentType}}
+
+{
+  "rating": 4,
+  "comment": "Très bon livre, quelques points à améliorer"
+}
+
+### 6.4 Supprimer mon avis
+DELETE {{baseUrl}}/books/:bookId/reviews/:id
+
+### ============================================
+### 7. STATISTIQUES
+### ============================================
+
+### 7.1 Mes statistiques (STUDENT)
+GET {{baseUrl}}/statistics/student
+
+### 7.2 Statistiques bibliothécaire (LIBRARIAN/ADMIN)
+GET {{baseUrl}}/statistics/librarian
+
+### 7.3 Livres les plus empruntés (LIBRARIAN/ADMIN)
+GET {{baseUrl}}/statistics/librarian/most-borrowed?limit=5
+
+### 7.4 Statistiques d'un livre (LIBRARIAN/ADMIN)
+GET {{baseUrl}}/statistics/librarian/books/:bookId
+
+### 7.5 Statistiques administrateur (ADMIN uniquement)
+GET {{baseUrl}}/statistics/admin
+
+### 7.6 Utilisateurs les plus actifs (ADMIN uniquement)
+GET {{baseUrl}}/statistics/admin/most-active-users?limit=5
+
+### ============================================
+### SCÉNARIO COMPLET DE TEST
+### ============================================
+
+### Étape 1 : Créer un admin
+POST {{baseUrl}}/users
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@test.com",
+  "password": "admin123",
+  "firstName": "Admin",
+  "lastName": "System",
+  "role": "ADMIN",
+  "isWhitelisted": true
+}
+
+### Étape 2 : Se connecter en admin
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@test.com",
+  "password": "admin123"
+}
+
+### Étape 3 : Créer un livre
+POST {{baseUrl}}/books
+Content-Type: {{contentType}}
+
+{
+  "isbn": "978-0-111111-11-1",
+  "title": "Livre de Test",
+  "author": "Auteur Test",
+  "totalCopies": 2
+}
+
+### Étape 4 : Créer un étudiant
+POST {{baseUrl}}/users
+Content-Type: {{contentType}}
+
+{
+  "email": "test@test.com",
+  "password": "test123",
+  "firstName": "Test",
+  "lastName": "User",
+  "role": "STUDENT",
+  "isWhitelisted": true
+}
+
+### Étape 5 : Se connecter en étudiant
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "test@test.com",
+  "password": "test123"
+}
+
+### Étape 6 : Emprunter le livre (remplacer :bookId)
+POST {{baseUrl}}/borrowings
+Content-Type: {{contentType}}
+
+{
+  "bookId": "remplacer-par-id-livre"
+}
+
+### Étape 7 : Voir mes emprunts
+GET {{baseUrl}}/borrowings/mine
+
+### Étape 8 : Retourner le livre (remplacer :id)
+PATCH {{baseUrl}}/borrowings/:id/return
+
+### Étape 9 : Noter le livre (remplacer :bookId)
+POST {{baseUrl}}/books/:bookId/reviews
+Content-Type: {{contentType}}
+
+{
+  "rating": 5,
+  "comment": "Super livre !"
+}
+
+### Étape 10 : Voir mes statistiques
+GET {{baseUrl}}/statistics/student
